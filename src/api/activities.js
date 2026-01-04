@@ -35,3 +35,23 @@ export async function createActivity(token, activity) {
     throw Error(result.message);
   }
 }
+
+
+export const deleteActivity = async (activityId, currUserId, token) => {
+  // get that single activity
+  const resp = await fetch(API + `/activities/${activityId}`);
+  const activityObj = await resp.json();
+
+  // if the creatorId matches the currUserId, delete it
+  if(activityObj.creatorId === currUserId) {
+    const delResp = await fetch(API + `/activities/${activityId}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      }
+    });
+  } else {
+    throw Error("You must be the creator of an activity to delete it.")
+  }
+}
